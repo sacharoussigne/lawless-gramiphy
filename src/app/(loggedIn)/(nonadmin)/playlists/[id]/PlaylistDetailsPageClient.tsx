@@ -40,7 +40,6 @@ import {
   MAX_MIX_DURATION_SECONDS,
   MIN_MIX_TRACK_COUNT,
   getEffectiveMaxMixDurationSeconds,
-  isMixDurationLimitDisabled,
 } from '@/constants/mix';
 import { DndContext, PointerSensor, useSensor, closestCenter } from '@dnd-kit/core';
 import { arrayMove, SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
@@ -85,10 +84,12 @@ type PlaylistWithTracks = {
 };
 
 interface PlaylistDetailsPageClientProps {
+  /** Valeur serveur de MIX_DISABLE_DURATION_LIMIT (lue au démarrage, pas à la construction). */
+  durationLimitDisabled: boolean;
   playlist: PlaylistWithTracks;
 }
 
-export default function PlaylistDetailsPageClient({ playlist }: PlaylistDetailsPageClientProps) {
+export default function PlaylistDetailsPageClient({ playlist, durationLimitDisabled }: PlaylistDetailsPageClientProps) {
   const router = useRouter();
   const audioPlayer = useSingleAudioPlayer();
   const [error, setError] = useState<string | null>(null);
@@ -154,7 +155,7 @@ export default function PlaylistDetailsPageClient({ playlist }: PlaylistDetailsP
     [effectiveMixIds, trackById],
   );
 
-  const mixOverLimit = mixTotalSeconds > getEffectiveMaxMixDurationSeconds();
+  const mixOverLimit = mixTotalSeconds > getEffectiveMaxMixDurationSeconds(durationLimitDisabled);
   const mixEffectiveTrackCount =
     mixTrackIds.length > 0 ? mixTrackIds.length : orderedPlaylistIds.length;
   const mixTooFewTracks = mixEffectiveTrackCount < MIN_MIX_TRACK_COUNT;
@@ -518,7 +519,7 @@ export default function PlaylistDetailsPageClient({ playlist }: PlaylistDetailsP
               <Text size="xs" c="dimmed">
                 Coche des pistes pour un sous-ensemble (min. 2), ou laisse tout décoché pour toute la playlist dans
                 l’ordre (min. 2 musiques au total).{' '}
-                {isMixDurationLimitDisabled()
+                {durationLimitDisabled
                   ? 'Limite de durée désactivée (temporaire).'
                   : `Max ${Math.floor(MAX_MIX_DURATION_SECONDS / 60)} min.`}
               </Text>

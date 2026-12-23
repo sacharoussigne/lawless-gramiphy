@@ -1,6 +1,7 @@
 import { SuspenseLoader } from '@/app/_components/SuspenseLoader/SuspenseLoader';
 import { getPlaylist } from '@/app/_actions/playlists';
 import { getDataOrThrow } from '@/lib/response';
+import { isMixDurationLimitDisabled } from '@/constants/mix';
 import PlaylistDetailsPageClient from './PlaylistDetailsPageClient';
 
 interface PlaylistDetailsPageProps {
@@ -12,7 +13,7 @@ async function PlaylistDetailsContent(props: PlaylistDetailsPageProps) {
   const playlistResult = await getPlaylist(params.id);
   const playlist = getDataOrThrow(playlistResult, 'Erreur lors du chargement de la playlist');
 
-  return <PlaylistDetailsPageClient playlist={playlist} />;
+  return <PlaylistDetailsPageClient playlist={playlist} durationLimitDisabled={isMixDurationLimitDisabled()} />;
 }
 
 export default function PlaylistDetailsPage(props: PlaylistDetailsPageProps) {
