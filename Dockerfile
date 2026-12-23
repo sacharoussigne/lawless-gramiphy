@@ -8,7 +8,7 @@ USER node
 FROM base AS deps
 # Adresse factice : « prisma generate » lit la configuration mais ne se connecte pas (absente de l'image finale).
 ENV BUILD_DATABASE_URL=postgresql://build:build@localhost:5432/build
-COPY --chown=node:node package.json package-lock.json ./
+COPY --chown=node:node package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 
 FROM deps AS test
@@ -19,6 +19,15 @@ FROM deps AS build
 COPY --chown=node:node . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN DATABASE_URL="$BUILD_DATABASE_URL" npx prisma generate && npm run build
+
+# Dépendances de production seulement (pas de vitest, vite… dans l'image finale) ; la CLI Prisma
+# est une dépendance de production : elle sert aux migrations lancées par le déploiement.
+FROM base AS prod-deps
+ENV BUILD_DATABASE_URL=postgresql://build:build@localhost:5432/build
+COPY --chown=node:node package.json package-lock.json .npmrc ./
+COPY --chown=node:node prisma ./prisma
+COPY --chown=node:node prisma.config.ts ./
+RUN npm ci --omit=dev --no-audit --no-fund && DATABASE_URL="$BUILD_DATABASE_URL" npx prisma generate
 
 FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime
 # ffmpeg et python3 : nécessaires à yt-dlp. yt-dlp : version figée, somme vérifiée
@@ -34,8 +43,7 @@ RUN apt-get update \
 # Système de fichiers en lecture seule en production : caches et fichiers temporaires dans /tmp.
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOME=/tmp XDG_CACHE_HOME=/tmp/.cache PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
-# node_modules complet : la CLI Prisma (dépendance de développement) sert aux migrations.
-COPY --from=build --chown=root:root /app/node_modules ./node_modules
+COPY --from=prod-deps --chown=root:root /app/node_modules ./node_modules
 COPY --from=build --chown=root:root /app/.next ./.next
 COPY --from=build --chown=root:root /app/public ./public
 COPY --chown=root:root package.json next.config.ts prisma.config.ts ./
