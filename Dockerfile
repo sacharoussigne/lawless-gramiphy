@@ -6,17 +6,19 @@ RUN chown node:node /app
 USER node
 
 FROM base AS deps
+# Adresse factice : « prisma generate » lit la configuration mais ne se connecte pas (absente de l'image finale).
+ENV BUILD_DATABASE_URL=postgresql://build:build@localhost:5432/build
 COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 FROM deps AS test
 COPY --chown=node:node . .
-RUN npx prisma generate && npx vitest run --passWithNoTests
+RUN DATABASE_URL="$BUILD_DATABASE_URL" npx prisma generate && npx vitest run --passWithNoTests
 
 FROM deps AS build
 COPY --chown=node:node . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npx prisma generate && npm run build
+RUN DATABASE_URL="$BUILD_DATABASE_URL" npx prisma generate && npm run build
 
 FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime
 # ffmpeg et python3 : nécessaires à yt-dlp. yt-dlp : version figée, somme vérifiée
