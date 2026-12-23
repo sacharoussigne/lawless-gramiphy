@@ -39,7 +39,6 @@ import {
   MAX_MIX_DURATION_SECONDS,
   MIN_MIX_TRACK_COUNT,
   getEffectiveMaxMixDurationSeconds,
-  isMixDurationLimitDisabled,
 } from '@/constants/mix';
 
 type Track = {
@@ -58,6 +57,8 @@ type Track = {
 };
 
 interface LibraryPageClientProps {
+  /** Valeur serveur de MIX_DISABLE_DURATION_LIMIT (lue au démarrage, pas à la construction). */
+  durationLimitDisabled: boolean;
   initialTracks: Track[];
 }
 
@@ -68,7 +69,7 @@ function formatDuration(s: number | null) {
   return `${m}:${sec.toString().padStart(2, '0')}`;
 }
 
-export default function LibraryPageClient({ initialTracks }: LibraryPageClientProps) {
+export default function LibraryPageClient({ initialTracks, durationLimitDisabled }: LibraryPageClientProps) {
   const router = useRouter();
   const audioPlayer = useSingleAudioPlayer();
   const [url, setUrl] = useState('');
@@ -108,7 +109,7 @@ export default function LibraryPageClient({ initialTracks }: LibraryPageClientPr
     [mixTrackIds, libraryTrackById],
   );
 
-  const mixOverLimit = mixTotalSeconds > getEffectiveMaxMixDurationSeconds();
+  const mixOverLimit = mixTotalSeconds > getEffectiveMaxMixDurationSeconds(durationLimitDisabled);
   const mixTrackIdSet = useMemo(() => new Set(mixTrackIds), [mixTrackIds]);
 
   const handleMixSelectChange = (trackId: string, selected: boolean) => {
@@ -692,7 +693,7 @@ export default function LibraryPageClient({ initialTracks }: LibraryPageClientPr
                     <Group justify="space-between" align="center" wrap="wrap" gap="sm">
                       <Text size="xs" c="dimmed">
                         Sélectionne au moins {MIN_MIX_TRACK_COUNT} musiques. Ordre = ordre de sélection.{' '}
-                        {isMixDurationLimitDisabled()
+                        {durationLimitDisabled
                           ? 'Limite de durée désactivée (temporaire).'
                           : `Max ${Math.floor(MAX_MIX_DURATION_SECONDS / 60)} min.`}
                       </Text>

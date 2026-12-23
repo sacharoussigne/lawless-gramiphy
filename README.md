@@ -67,7 +67,7 @@ Copy [.env.example](.env.example) to `.env` and configure at least:
 Optional:
 
 - **Discord login** — `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`
-- **Mix duration limit** — `NEXT_PUBLIC_MIX_DISABLE_DURATION_LIMIT` (`1` to disable limit, `0` to enforce)
+- **Mix duration limit** — `MIX_DISABLE_DURATION_LIMIT` (`1` to disable limit, `0` or unset to enforce; read by the server at runtime)
 - **Mix encoding** — `MIX_MP3_DEFAULT_BITRATE` (e.g. `96k`)
 - **Auto visitor on sign-up** — `ACCESS_ON_CREATE` set to `true` or `1`: every new user after the first gets role **`visitor`** (library access) instead of the default **`user`**
 
