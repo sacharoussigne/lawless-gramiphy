@@ -1,0 +1,16 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    permissions:
+      contents: read
+      packages: write
+    uses: sacharoussigne/homelab-templates/.github/workflows/ci-node.yml@a90f23560c66c4dd5becfe29faf0201a21cdbc4e # homelab-templates main (PR #6)

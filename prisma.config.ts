@@ -7,6 +7,8 @@ export default defineConfig({
     path: 'prisma/migrations'
   },
   datasource: {
-    url: env('DATABASE_URL'),
+    // Production : MIGRATE_DATABASE_URL (syntaxe TLS propre à la CLI Prisma : sslmode=require&sslcert=<CA>&sslaccept=strict),
+    // sinon DATABASE_URL (développement, VM actuelle).
+    url: process.env.MIGRATE_DATABASE_URL ?? env('DATABASE_URL'),
   },
 });
