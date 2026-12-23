@@ -74,7 +74,8 @@ export function checkRolePermission(
             continue;
         }
 
-        if (resourcePermissions.includes(action as any)) {
+        // better-auth 1.7 type ces listes plus strictement : même test, typé en chaînes.
+        if ((resourcePermissions as readonly string[]).includes(action)) {
             return true;
         }
     }
